@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Firebase Auth Demo</title>
+</head>
+<body>
+  <h1>Firebase Login & Sign Up</h1>
+
+  <input type="email" id="email" placeholder="Email">
+  <input type="password" id="password" placeholder="Password">
+  <br><br>
+  <button id="signupBtn">Sign Up</button>
+  <button id="loginBtn">Login</button>
+  <button id="googleBtn">Login with Google</button>
+
+  <p id="message"></p>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBFFrmRHo4ltyUe8S_M9-V2KqZPGL_Lsy8",
+      authDomain: "sign-in-project-c4420.firebaseapp.com",
+      projectId: "sign-in-project-c4420",
+      storageBucket: "sign-in-project-c4420.firebasestorage.app",
+      messagingSenderId: "1025112741697",
+      appId: "1:1025112741697:web:187d679c6fbd9ee62633c0",
+      measurementId: "G-NYZGWJ66Q2"
+    };
+
+    // Init Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const message = document.getElementById("message");
+
+    // Sign Up
+    document.getElementById("signupBtn").addEventListener("click", async () => {
+      try {
+        await createUserWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
+        message.textContent = "✅ Sign-up successful!";
+      } catch (err) {
+        message.textContent = "❌ " + err.message;
+      }
+    });
+
+    // Login
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      try {
+        await signInWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
+        message.textContent = "✅ Login successful!";
+      } catch (err) {
+        message.textContent = "❌ " + err.message;
+      }
+    });
+
+    // Google Login
+    document.getElementById("googleBtn").addEventListener("click", async () => {
+      try {
+        await signInWithPopup(auth, provider);
+        message.textContent = "✅ Google sign-in successful!";
+      } catch (err) {
+        message.textContent = "❌ " + err.message;
+      }
+    });
+
+    // Track user state
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        message.textContent = `👋 Hello, ${user.email || user.displayName}`;
+      }
+    });
+  </script>
+</body>
+</html>
